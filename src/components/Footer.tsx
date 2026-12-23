@@ -1,5 +1,6 @@
 import React from 'react';
-import { Shield, Sparkles } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Shield, Lock } from 'lucide-react';
 import { GithubIcon, InstagramIcon, LinkedinIcon } from './Icons';
 
 export const Footer: React.FC = () => {
@@ -7,7 +8,7 @@ export const Footer: React.FC = () => {
     <footer className="w-full border-t border-slate-200 dark:border-slate-800/80 bg-white dark:bg-[#050811] text-slate-600 dark:text-slate-400 transition-colors">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8 lg:gap-12">
-          
+
           {/* Brand Info */}
           <div className="md:col-span-2 space-y-4">
             <div className="flex items-center gap-3">
@@ -19,13 +20,13 @@ export const Footer: React.FC = () => {
                 RepoGhost
               </span>
             </div>
-            
+
             <p className="text-sm leading-relaxed max-w-sm text-slate-600 dark:text-slate-400">
               An intelligent GitHub repository assistant that brings codebases to life.
               Explore project architecture, trace logic, and chat with AI grounded in your repository context.
             </p>
 
-            {/* Social Links as requested: GitHub, Instagram, LinkedIn */}
+            {/* Social Links: GitHub, Instagram, LinkedIn */}
             <div className="pt-2 flex items-center gap-3">
               <a
                 href="https://github.com"
@@ -69,24 +70,24 @@ export const Footer: React.FC = () => {
             </h4>
             <ul className="space-y-2.5 text-sm">
               <li>
-                <a href="#features" className="hover:text-cyan-500 dark:hover:text-cyan-400 transition-colors">
+                <Link to="/#features" className="hover:text-cyan-500 dark:hover:text-cyan-400 transition-colors">
                   Product Features
-                </a>
+                </Link>
               </li>
               <li>
-                <a href="#how-it-works" className="hover:text-cyan-500 dark:hover:text-cyan-400 transition-colors">
+                <Link to="/#how-it-works" className="hover:text-cyan-500 dark:hover:text-cyan-400 transition-colors">
                   How It Works
-                </a>
+                </Link>
               </li>
               <li>
-                <a href="#security" className="hover:text-cyan-500 dark:hover:text-cyan-400 transition-colors">
-                  Permissions & Privacy
-                </a>
+                <Link to="/#security" className="hover:text-cyan-500 dark:hover:text-cyan-400 transition-colors">
+                  Permissions &amp; Privacy
+                </Link>
               </li>
               <li>
-                <a href="#faq" className="hover:text-cyan-500 dark:hover:text-cyan-400 transition-colors">
+                <Link to="/#faq" className="hover:text-cyan-500 dark:hover:text-cyan-400 transition-colors">
                   FAQs
-                </a>
+                </Link>
               </li>
             </ul>
           </div>
@@ -94,19 +95,19 @@ export const Footer: React.FC = () => {
           {/* Privacy & Trust */}
           <div>
             <h4 className="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-white mb-4">
-              Trust & Security
+              Trust &amp; Security
             </h4>
             <div className="space-y-3 text-xs">
               <div className="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800">
                 <Shield className="w-3.5 h-3.5 text-cyan-500" />
                 <span className="text-slate-600 dark:text-slate-400">
-                  Read-Only Repository Access
+                  GitHub OAuth (read:user, repo)
                 </span>
               </div>
               <div className="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800">
-                <Sparkles className="w-3.5 h-3.5 text-purple-500" />
+                <Lock className="w-3.5 h-3.5 text-purple-500" />
                 <span className="text-slate-600 dark:text-slate-400">
-                  Zero Code Training Guarantee
+                  Encrypted Server-Side Tokens
                 </span>
               </div>
             </div>

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { X, ShieldCheck, Lock, CheckCircle2, ArrowRight } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { GithubIcon } from './Icons';
@@ -11,11 +11,30 @@ interface LoginModalProps {
 export const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose }) => {
   const { login } = useAuth();
 
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        onClose();
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-md animate-in fade-in duration-200">
-      <div 
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-md"
+      onClick={onClose}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="login-modal-title"
+    >
+      <div
         className="relative w-full max-w-lg rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0B1120] p-6 sm:p-8 shadow-2xl overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
@@ -39,7 +58,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose }) => {
             <div className="absolute inset-0 bg-cyan-400/20 blur-md rounded-full -z-10" />
           </div>
           <div>
-            <h3 className="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
+            <h3 id="login-modal-title" className="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
               Sign in to RepoGhost
             </h3>
             <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -64,19 +83,19 @@ export const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose }) => {
             <div className="flex items-start gap-2.5">
               <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
               <span>
-                <strong className="text-slate-900 dark:text-white">Profile Access</strong> — Displays your username, identity, and profile picture.
+                <strong className="text-slate-900 dark:text-white">Profile Access (<code className="font-mono">read:user</code>)</strong> — Displays your username, identity, and profile picture.
               </span>
             </div>
             <div className="flex items-start gap-2.5">
               <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
               <span>
-                <strong className="text-slate-900 dark:text-white">Repository Access</strong> — Allows you to choose public or private repositories to explore with AI.
+                <strong className="text-slate-900 dark:text-white">Repository Access (<code className="font-mono">repo</code>)</strong> — Allows choosing public or private repositories. GitHub&apos;s classic <code className="font-mono">repo</code> OAuth scope grants read/write permission, though RepoGhost only intends to read repository content.
               </span>
             </div>
             <div className="flex items-start gap-2.5">
               <Lock className="w-4 h-4 text-cyan-500 shrink-0 mt-0.5" />
               <span>
-                <strong className="text-slate-900 dark:text-white">Strict Privacy</strong> — Your source code is strictly read-only and never used to train public AI models.
+                <strong className="text-slate-900 dark:text-white">Encrypted Tokens</strong> — OAuth tokens are encrypted at rest on the server and never exposed to the browser.
               </span>
             </div>
           </div>
@@ -94,7 +113,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose }) => {
 
         {/* Footer disclaimer */}
         <p className="mt-4 text-[11px] text-center text-slate-400 dark:text-slate-500">
-          By signing in, you connect your GitHub account with read-only repository assistant access.
+          Signing in requests GitHub OAuth scopes <code className="font-mono">read:user,repo</code>. You can revoke access anytime in GitHub Settings.
         </p>
       </div>
     </div>

@@ -13,11 +13,11 @@ import { ProtectedRoute } from './components/ProtectedRoute';
 export const App: React.FC = () => {
   return (
     <ThemeProvider>
-      <AuthProvider>
-        <BrowserRouter>
+      <BrowserRouter>
+        <AuthProvider>
           <div className="flex flex-col min-h-screen bg-slate-50 dark:bg-[#070b14] text-slate-900 dark:text-slate-100 transition-colors selection:bg-cyan-500 selection:text-white">
             <Navbar />
-            
+
             <main className="flex-1">
               <Routes>
                 {/* Public Landing Page */}
@@ -46,8 +46,8 @@ export const App: React.FC = () => {
 
             <Footer />
           </div>
-        </BrowserRouter>
-      </AuthProvider>
+        </AuthProvider>
+      </BrowserRouter>
     </ThemeProvider>
   );
 };

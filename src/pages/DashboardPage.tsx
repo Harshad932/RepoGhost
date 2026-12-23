@@ -1,6 +1,6 @@
 import React from 'react';
 import { useAuth } from '../context/AuthContext';
-import { LogOut, Sparkles, CheckCircle2, User, ExternalLink, FolderGit2 } from 'lucide-react';
+import { LogOut, CheckCircle2, User, ExternalLink, FolderGit2 } from 'lucide-react';
 import { GithubIcon } from '../components/Icons';
 
 export const DashboardPage: React.FC = () => {

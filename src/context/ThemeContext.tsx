@@ -8,28 +8,43 @@ interface ThemeContextType {
   toggleTheme: () => void;
 }
 
+const VALID_THEMES: readonly Theme[] = ['light', 'dark', 'system'];
+const STORAGE_KEY = 'repoghost_theme';
+
+const isValidTheme = (value: string | null): value is Theme =>
+  value !== null && VALID_THEMES.includes(value as Theme);
+
+const readStoredTheme = (): Theme => {
+  try {
+    const saved = window.localStorage.getItem(STORAGE_KEY);
+    return isValidTheme(saved) ? saved : 'system';
+  } catch {
+    return 'system';
+  }
+};
+
+const resolveTheme = (theme: Theme): 'light' | 'dark' => {
+  if (theme !== 'system') {
+    return theme;
+  }
+  if (typeof window !== 'undefined' && window.matchMedia) {
+    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  }
+  return 'dark';
+};
+
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [theme, setThemeState] = useState<Theme>(() => {
-    const saved = localStorage.getItem('repoghost_theme') as Theme | null;
-    return saved || 'system';
-  });
-
-  const [effectiveTheme, setEffectiveTheme] = useState<'light' | 'dark'>('dark');
+  const [theme, setThemeState] = useState<Theme>(() => readStoredTheme());
+  const [effectiveTheme, setEffectiveTheme] = useState<'light' | 'dark'>(() => resolveTheme(readStoredTheme()));
 
   useEffect(() => {
     const root = document.documentElement;
     const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
 
     const applyTheme = () => {
-      let resolved: 'light' | 'dark';
-      if (theme === 'system') {
-        resolved = mediaQuery.matches ? 'dark' : 'light';
-      } else {
-        resolved = theme;
-      }
-
+      const resolved = resolveTheme(theme);
       setEffectiveTheme(resolved);
 
       if (resolved === 'dark') {
@@ -53,7 +68,11 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   const setTheme = (newTheme: Theme) => {
     setThemeState(newTheme);
-    localStorage.setItem('repoghost_theme', newTheme);
+    try {
+      window.localStorage.setItem(STORAGE_KEY, newTheme);
+    } catch {
+      // Ignore storage errors (e.g. private browsing restrictions)
+    }
   };
 
   const toggleTheme = () => {
