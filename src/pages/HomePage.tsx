@@ -1,33 +1,43 @@
-import React, { useState } from 'react';
-import { 
-  Sparkles, 
-  ShieldCheck, 
-  Layers, 
-  FileCode2, 
-  ArrowRight, 
-  CheckCircle2, 
-  Terminal, 
-  Lock, 
-  Zap, 
-  Search, 
-  GitBranch, 
-  MessageSquare, 
-  Code2, 
-  FolderGit2 
+import React, { useEffect, useState } from 'react';
+import {
+  Sparkles,
+  ShieldCheck,
+  Layers,
+  FileCode2,
+  ArrowRight,
+  CheckCircle2,
+  Terminal,
+  Lock,
+  Zap,
+  GitBranch,
+  MessageSquare,
+  Code2,
+  FolderGit2
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { LoginModal } from '../components/LoginModal';
 import { GithubIcon } from '../components/Icons';
-import { Link } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 
 export const HomePage: React.FC = () => {
   const { user } = useAuth();
+  const location = useLocation();
+  const navigate = useNavigate();
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
   const [activeFaq, setActiveFaq] = useState<number | null>(null);
 
+  useEffect(() => {
+    if (!location.hash) return;
+    const targetId = location.hash.slice(1);
+    const elem = document.getElementById(targetId);
+    if (elem) {
+      elem.scrollIntoView({ behavior: 'smooth' });
+    }
+  }, [location.hash]);
+
   const handleAuthAction = () => {
     if (user) {
-      window.location.href = '/dashboard';
+      navigate('/dashboard');
     } else {
       setIsLoginModalOpen(true);
     }
@@ -44,7 +54,7 @@ export const HomePage: React.FC = () => {
     },
     {
       q: 'Does RepoGhost modify my code?',
-      a: 'No. RepoGhost only requires read access to inspect your repository structure and files so it can answer your questions accurately. It never commits changes or alters your code.'
+      a: 'RepoGhost is designed to only read repository structure and files to answer your questions and will not push commits or alter your code. Note that GitHub’s classic `repo` OAuth scope grants read/write permission; full GitHub-enforced read-only access requires migrating to a GitHub App.'
     },
     {
       q: 'Can I use RepoGhost with both public and private repositories?',
@@ -122,11 +132,11 @@ export const HomePage: React.FC = () => {
             </span>
             <span className="flex items-center gap-1.5">
               <CheckCircle2 className="w-4 h-4 text-emerald-500" />
-              Read-Only Repository Access
+              Encrypted OAuth Tokens
             </span>
             <span className="flex items-center gap-1.5">
               <CheckCircle2 className="w-4 h-4 text-emerald-500" />
-              Your Code Remains Private
+              Public &amp; Private Repos
             </span>
           </div>
 
@@ -378,10 +388,10 @@ export const HomePage: React.FC = () => {
               <Lock className="w-6 h-6" />
             </div>
             <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-2">
-              Read-Only Security
+              Read-Focused Workflows
             </h3>
             <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-              RepoGhost operates in read-only mode to analyze and explain code. It will never push commits, modify files, or trigger deployments.
+              RepoGhost is built to analyze and explain code rather than commit changes. OAuth tokens are encrypted at rest on the server and never sent to the browser.
             </p>
           </div>
 
@@ -529,8 +539,8 @@ export const HomePage: React.FC = () => {
             <div className="lg:col-span-5 flex justify-center">
               <div className="relative p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/80 shadow-lg w-full max-w-sm space-y-4">
                 <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800 text-xs font-semibold">
-                  <span className="text-slate-600 dark:text-slate-400">Security Guarantees</span>
-                  <span className="text-emerald-500">Verified</span>
+                  <span className="text-slate-600 dark:text-slate-400">Security Overview</span>
+                  <span className="text-cyan-500">Current Setup</span>
                 </div>
                 <div className="text-xs text-slate-600 dark:text-slate-300 space-y-2.5">
                   <div className="flex justify-between">
@@ -538,16 +548,16 @@ export const HomePage: React.FC = () => {
                     <span className="font-medium text-slate-800 dark:text-slate-200">GitHub OAuth</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-slate-400">Access Mode:</span>
-                    <span className="font-medium text-cyan-500">Read-Only</span>
+                    <span className="text-slate-400">OAuth Scopes:</span>
+                    <span className="font-mono font-medium text-cyan-500">read:user, repo</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-slate-400">Code Training:</span>
-                    <span className="font-medium text-emerald-500">Zero Retention</span>
+                    <span className="text-slate-400">Token Storage:</span>
+                    <span className="font-medium text-emerald-500">AES-256-GCM</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-slate-400">Account Privacy:</span>
-                    <span className="font-medium text-purple-400">Protected</span>
+                    <span className="text-slate-400">Session Cookies:</span>
+                    <span className="font-medium text-purple-400">HttpOnly + CSRF</span>
                   </div>
                 </div>
               </div>
@@ -576,6 +586,7 @@ export const HomePage: React.FC = () => {
             >
               <button
                 onClick={() => setActiveFaq(activeFaq === idx ? null : idx)}
+                aria-expanded={activeFaq === idx}
                 className="w-full flex items-center justify-between p-5 text-left text-sm font-bold text-slate-900 dark:text-white"
               >
                 <span>{faq.q}</span>

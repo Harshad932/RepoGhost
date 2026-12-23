@@ -1,20 +1,48 @@
 import React from 'react';
-import { ShieldCheck, CheckCircle2, Lock, ArrowLeft } from 'lucide-react';
-import { Link, Navigate } from 'react-router-dom';
+import { ShieldCheck, CheckCircle2, Lock, ArrowLeft, Loader2 } from 'lucide-react';
+import { Link, Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { GithubIcon } from '../components/Icons';
 
+interface LocationState {
+  from?: {
+    pathname?: string;
+    search?: string;
+    hash?: string;
+  };
+}
+
+const getSafeRedirectPath = (state: unknown): string => {
+  const from = (state as LocationState | null)?.from;
+  if (!from?.pathname) return '/dashboard';
+  const candidate = `${from.pathname}${from.search ?? ''}${from.hash ?? ''}`;
+  if (candidate.startsWith('/') && !candidate.startsWith('//')) {
+    return candidate;
+  }
+  return '/dashboard';
+};
+
 export const LoginPage: React.FC = () => {
-  const { user, login } = useAuth();
+  const { user, loading, login } = useAuth();
+  const location = useLocation();
+
+  if (loading) {
+    return (
+      <div className="min-h-[85vh] flex flex-col items-center justify-center px-4 py-12">
+        <Loader2 className="w-6 h-6 animate-spin text-cyan-500 mb-3" />
+        <span className="text-sm text-slate-600 dark:text-slate-400">Checking your session...</span>
+      </div>
+    );
+  }
 
   if (user) {
-    return <Navigate to="/dashboard" replace />;
+    return <Navigate to={getSafeRedirectPath(location.state)} replace />;
   }
 
   return (
     <div className="min-h-[85vh] flex items-center justify-center px-4 py-12">
       <div className="relative w-full max-w-lg p-8 sm:p-10 rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0A101D] shadow-2xl overflow-hidden">
-        
+
         {/* Glow ambient background */}
         <div className="absolute -top-24 -right-24 w-52 h-52 bg-cyan-500/15 dark:bg-cyan-500/20 rounded-full blur-3xl pointer-events-none" />
         <div className="absolute -bottom-24 -left-24 w-52 h-52 bg-purple-500/15 dark:bg-purple-500/20 rounded-full blur-3xl pointer-events-none" />
@@ -57,19 +85,19 @@ export const LoginPage: React.FC = () => {
             <div className="flex items-start gap-2.5">
               <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
               <span>
-                <strong className="text-slate-900 dark:text-white">Profile Identity</strong> — Signs you in and displays your username and avatar.
+                <strong className="text-slate-900 dark:text-white">Profile Identity (<code className="font-mono">read:user</code>)</strong> — Signs you in and displays your username and avatar.
               </span>
             </div>
             <div className="flex items-start gap-2.5">
               <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
               <span>
-                <strong className="text-slate-900 dark:text-white">Repository Access</strong> — Allows you to choose which repositories to analyze.
+                <strong className="text-slate-900 dark:text-white">Repository Access (<code className="font-mono">repo</code>)</strong> — Enables selecting public and private repositories. Note that GitHub&apos;s classic <code className="font-mono">repo</code> scope grants read/write capability; RepoGhost does not intend to modify repositories.
               </span>
             </div>
             <div className="flex items-start gap-2.5">
               <Lock className="w-4 h-4 text-cyan-500 shrink-0 mt-0.5" />
               <span>
-                <strong className="text-slate-900 dark:text-white">Privacy Guarantee</strong> — Read-only access; your code is never used to train public models.
+                <strong className="text-slate-900 dark:text-white">Token Protection</strong> — Access tokens are encrypted server-side and excluded from API responses.
               </span>
             </div>
           </div>
@@ -85,7 +113,7 @@ export const LoginPage: React.FC = () => {
         </button>
 
         <p className="mt-5 text-[11px] text-center text-slate-400 dark:text-slate-500">
-          Secure, read-only GitHub OAuth authorization
+          Uses GitHub OAuth with <code className="font-mono">read:user,repo</code> scopes
         </p>
       </div>
     </div>

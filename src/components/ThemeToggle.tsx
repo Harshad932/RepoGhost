@@ -14,8 +14,17 @@ export const ThemeToggle: React.FC = () => {
         setIsOpen(false);
       }
     };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setIsOpen(false);
+      }
+    };
     document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
   }, []);
 
   const options: { value: Theme; label: string; icon: React.ReactNode }[] = [
@@ -31,6 +40,7 @@ export const ThemeToggle: React.FC = () => {
         className="flex items-center justify-center w-9 h-9 rounded-xl border border-slate-200 dark:border-slate-800 bg-white/70 dark:bg-slate-900/70 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all text-slate-700 dark:text-slate-300 shadow-sm focus:outline-none focus:ring-2 focus:ring-cyan-400/50"
         title={`Theme: ${theme} (Current: ${effectiveTheme})`}
         aria-label="Toggle theme mode"
+        aria-expanded={isOpen}
       >
         {theme === 'system' ? (
           <Laptop className="w-4 h-4 text-slate-600 dark:text-cyan-400" />
@@ -42,7 +52,7 @@ export const ThemeToggle: React.FC = () => {
       </button>
 
       {isOpen && (
-        <div className="absolute right-0 mt-2 w-36 py-1.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xl backdrop-blur-lg z-50 animate-in fade-in zoom-in-95 duration-150">
+        <div className="absolute right-0 mt-2 w-36 py-1.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xl backdrop-blur-lg z-50">
           <div className="px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
             Appearance
           </div>

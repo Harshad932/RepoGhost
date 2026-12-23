@@ -4,6 +4,11 @@ import { Loader2, AlertCircle, CheckCircle2 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { GithubIcon } from '../components/Icons';
 
+const AUTH_ERROR_MESSAGES: Record<string, string> = {
+  oauth_failed: 'GitHub authorization was cancelled or could not be completed.',
+  access_denied: 'GitHub authorization was denied. Please try again if you wish to connect.',
+};
+
 export const AuthCallbackPage: React.FC = () => {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
@@ -17,41 +22,54 @@ export const AuthCallbackPage: React.FC = () => {
 
     if (errorParam) {
       setStatus('error');
-      if (errorParam === 'oauth_failed') {
-        setErrorMessage('GitHub authorization was cancelled or could not be completed.');
-      } else {
-        setErrorMessage(`Authentication error: ${errorParam}`);
-      }
+      setErrorMessage(
+        AUTH_ERROR_MESSAGES[errorParam] ??
+          'Authentication could not be completed. Please try signing in again.'
+      );
       return;
     }
 
-    // Verify session
+    let cancelled = false;
+    let redirectTimer: number | undefined;
+
     const verify = async () => {
       setStatus('verifying');
       try {
         const authenticated = await checkAuth();
+        if (cancelled) return;
+
         if (authenticated) {
           setStatus('success');
-          setTimeout(() => {
-            navigate('/dashboard', { replace: true });
+          redirectTimer = window.setTimeout(() => {
+            if (!cancelled) {
+              navigate('/dashboard', { replace: true });
+            }
           }, 800);
         } else {
           setStatus('error');
           setErrorMessage('Session was not established. Please check if cookies are enabled or try logging in again.');
         }
-      } catch (err) {
+      } catch {
+        if (cancelled) return;
         setStatus('error');
         setErrorMessage('Unable to complete connection. Please check your network connection and try again.');
       }
     };
 
-    verify();
+    void verify();
+
+    return () => {
+      cancelled = true;
+      if (redirectTimer !== undefined) {
+        window.clearTimeout(redirectTimer);
+      }
+    };
   }, [searchParams, checkAuth, navigate]);
 
   return (
     <div className="min-h-[80vh] flex items-center justify-center px-4 py-16">
       <div className="relative w-full max-w-md p-8 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1222] shadow-2xl text-center overflow-hidden">
-        
+
         {/* Ambient glow */}
         <div className="absolute -top-20 -right-20 w-44 h-44 bg-cyan-500/20 rounded-full blur-3xl pointer-events-none" />
         <div className="absolute -bottom-20 -left-20 w-44 h-44 bg-purple-500/20 rounded-full blur-3xl pointer-events-none" />
@@ -78,7 +96,7 @@ export const AuthCallbackPage: React.FC = () => {
         )}
 
         {status === 'success' && (
-          <div className="space-y-4 animate-in fade-in duration-300">
+          <div className="space-y-4">
             <div className="w-12 h-12 mx-auto rounded-full bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-500">
               <CheckCircle2 className="w-6 h-6" />
             </div>
@@ -92,7 +110,7 @@ export const AuthCallbackPage: React.FC = () => {
         )}
 
         {status === 'error' && (
-          <div className="space-y-5 animate-in fade-in duration-300">
+          <div className="space-y-5">
             <div className="w-12 h-12 mx-auto rounded-full bg-rose-500/10 border border-rose-500/30 flex items-center justify-center text-rose-500">
               <AlertCircle className="w-6 h-6" />
             </div>
